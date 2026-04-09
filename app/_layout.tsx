@@ -1,24 +1,53 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { Stack } from "expo-router";
+import { Button, Alert } from "react-native";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: "#f4511e",
+        },
+        headerTintColor: "#fff",
+        headerTitleStyle: {
+          fontWeight: "bold",
+        },
+      }}
+    >
+      <Stack.Screen
+        name="index"
+        options={{
+          title: "Overview",
+        }}
+      />
+
+      <Stack.Screen
+        name="profile"
+        options={({ route }) => ({
+          title: route.params?.username
+            ? `${String(route.params.username)}'s Profile`
+            : "Profile",
+        })}
+      />
+
+      <Stack.Screen
+        name="settings"
+        initialParams={{
+          notifications: "true",
+          darkMode: "false",
+          language: "English",
+        }}
+        options={{
+          title: "Settings",
+          headerRight: () => (
+            <Button
+              onPress={() => Alert.alert("Info", "Settings details")}
+              title="Info"
+              color="#000"
+            />
+          ),
+        }}
+      />
+    </Stack>
   );
 }
